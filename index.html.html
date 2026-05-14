@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestor de Fluxos — Marcos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f4f5f7;color:#1a1a2e;min-height:100vh}
+a{color:inherit;text-decoration:none}
+
+/* TOPBAR */
+.topbar{background:#fff;border-bottom:1px solid #e5e7eb;padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar-brand{display:flex;align-items:center;gap:10px}
+.brand-icon{width:34px;height:34px;background:#EEF2FF;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#4F46E5;font-size:18px}
+.brand-name{font-size:15px;font-weight:600;color:#1a1a2e}
+.brand-sub{font-size:12px;color:#6b7280;margin-top:1px}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.search-wrap{position:relative}
+.search-wrap input{font-size:13px;padding:7px 12px 7px 34px;border-radius:8px;border:1px solid #e5e7eb;background:#f9fafb;color:#1a1a2e;width:220px;outline:none}
+.search-wrap input:focus{border-color:#4F46E5;background:#fff}
+.search-wrap .si{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#9ca3af;font-size:16px}
+.btn-novo{display:flex;align-items:center;gap:6px;padding:7px 16px;border-radius:8px;background:#4F46E5;color:#fff;font-size:13px;font-weight:500;border:none;cursor:pointer}
+.btn-novo:hover{background:#4338ca}
+
+/* SIDEBAR */
+.layout{display:flex;min-height:calc(100vh - 56px)}
+.sidebar{width:220px;background:#fff;border-right:1px solid #e5e7eb;padding:16px 12px;display:flex;flex-direction:column;gap:4px;flex-shrink:0}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;font-size:13px;color:#6b7280;cursor:pointer;border:none;background:transparent;width:100%;text-align:left}
+.nav-item:hover{background:#f3f4f6;color:#1a1a2e}
+.nav-item.active{background:#EEF2FF;color:#4F46E5;font-weight:500}
+.nav-item i{font-size:18px}
+.nav-count{margin-left:auto;font-size:11px;padding:1px 7px;border-radius:10px;background:#e5e7eb;color:#6b7280;font-weight:500}
+.nav-item.active .nav-count{background:#c7d2fe;color:#4338ca}
+.nav-sep{height:1px;background:#e5e7eb;margin:8px 0}
+.nav-label{font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:1px;padding:4px 12px;margin-top:4px}
+.sidebar-cliente{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;font-size:13px;color:#6b7280;cursor:pointer;border:none;background:transparent;width:100%;text-align:left}
+.sidebar-cliente:hover{background:#f3f4f6;color:#1a1a2e}
+.sidebar-cliente.active{background:#EEF2FF;color:#4F46E5}
+.cli-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* MAIN */
+.main{flex:1;padding:24px;overflow:auto}
+
+/* METRICS */
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:24px}
+.metric{background:#fff;border-radius:12px;border:1px solid #e5e7eb;padding:16px}
+.metric-label{font-size:12px;color:#6b7280;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.metric-value{font-size:26px;font-weight:600}
+.metric-sub{font-size:11px;color:#9ca3af;margin-top:4px}
+.m-total .metric-value{color:#1a1a2e}
+.m-and .metric-value{color:#2563EB}
+.m-conc .metric-value{color:#D97706}
+.m-impl .metric-value{color:#16A34A}
+.m-venc .metric-value{color:#DC2626}
+
+/* FILTERS */
+.filters{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;align-items:center}
+.filter-btn{font-size:12px;padding:5px 14px;border-radius:20px;border:1px solid #e5e7eb;background:#fff;color:#6b7280;cursor:pointer;font-family:inherit}
+.filter-btn:hover{border-color:#4F46E5;color:#4F46E5}
+.filter-btn.active{background:#4F46E5;color:#fff;border-color:#4F46E5}
+.sort-wrap{margin-left:auto;display:flex;align-items:center;gap:6px}
+.sort-wrap select{font-size:12px;padding:5px 10px;border-radius:8px;border:1px solid #e5e7eb;background:#fff;color:#6b7280;font-family:inherit;cursor:pointer}
+
+/* KANBAN */
+.kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start}
+.col{background:#fff;border-radius:12px;border:1px solid #e5e7eb;overflow:hidden}
+.col-header{padding:14px 16px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between}
+.col-header-left{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500}
+.col-count{font-size:11px;padding:2px 9px;border-radius:10px;font-weight:500}
+.cnt-and{background:#DBEAFE;color:#1D4ED8}
+.cnt-conc{background:#FEF3C7;color:#92400E}
+.cnt-impl{background:#DCFCE7;color:#166534}
+.col-stripe{height:3px}
+.stripe-and{background:#3B82F6}
+.stripe-conc{background:#F59E0B}
+.stripe-impl{background:#22C55E}
+.col-body{padding:12px;display:flex;flex-direction:column;gap:8px;min-height:100px}
+
+/* CARDS */
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:12px;cursor:pointer;transition:box-shadow 0.15s,border-color 0.15s}
+.card:hover{border-color:#4F46E5;box-shadow:0 2px 8px rgba(79,70,229,0.08)}
+.card-top{display:flex;align-items:flex-start;gap:8px;margin-bottom:6px}
+.prio-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.pd-alta{background:#EF4444}
+.pd-media{background:#F59E0B}
+.pd-baixa{background:#22C55E}
+.card-name{font-size:13px;font-weight:500;color:#1a1a2e;line-height:1.3;flex:1}
+.card-cliente-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 8px;border-radius:10px;background:#EEF2FF;color:#4338ca;margin-bottom:6px}
+.card-desc{font-size:12px;color:#6b7280;margin-bottom:8px;line-height:1.4}
+.card-nota{font-size:11px;color:#6b7280;background:#f9fafb;border-left:3px solid #e5e7eb;padding:5px 8px;border-radius:0 6px 6px 0;margin-bottom:8px;font-style:italic}
+.card-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.tag{font-size:10px;padding:2px 7px;border-radius:8px;background:#f3f4f6;color:#6b7280;border:1px solid #e5e7eb}
+.card-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.card-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card-date{font-size:11px;color:#9ca3af;display:flex;align-items:center;gap:3px}
+.prazo-ok{color:#16A34A}
+.prazo-warn{color:#D97706;font-weight:500}
+.prazo-venc{color:#DC2626;font-weight:500}
+.card-actions{display:flex;gap:4px}
+.act-btn{font-size:11px;padding:3px 8px;border-radius:6px;border:1px solid #e5e7eb;background:#fff;color:#6b7280;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:3px}
+.act-btn:hover{background:#f3f4f6}
+.act-mover{color:#2563EB;border-color:#BFDBFE;background:#EFF6FF}
+.act-mover:hover{background:#DBEAFE}
+.act-del{color:#DC2626;border-color:#FECACA;background:#FEF2F2}
+.act-del:hover{background:#FEE2E2}
+.empty-col{text-align:center;padding:24px 16px;color:#9ca3af;font-size:13px}
+
+/* PAGE NOVO PROJETO */
+.page-form{display:none;flex-direction:column;gap:20px}
+.page-form.show{display:flex}
+.page-kanban{display:block}
+.page-kanban.hide{display:none}
+.page-header{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.page-back{display:flex;align-items:center;gap:6px;font-size:13px;color:#6b7280;cursor:pointer;padding:6px 12px;border-radius:8px;border:1px solid #e5e7eb;background:#fff;font-family:inherit}
+.page-back:hover{background:#f3f4f6}
+.page-title{font-size:20px;font-weight:600;color:#1a1a2e}
+.page-sub{font-size:13px;color:#6b7280;margin-top:2px}
+
+/* STEPS */
+.steps-bar{display:flex;align-items:center;gap:0;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px 24px;margin-bottom:4px}
+.step-item{display:flex;align-items:center;gap:10px;flex:1}
+.step-circle{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;border:2px solid #e5e7eb;color:#9ca3af;background:#fff}
+.step-circle.active{border-color:#4F46E5;color:#4F46E5;background:#EEF2FF}
+.step-circle.done{border-color:#22C55E;color:#fff;background:#22C55E}
+.step-label{font-size:13px;color:#9ca3af}
+.step-label.active{color:#4F46E5;font-weight:500}
+.step-label.done{color:#16A34A}
+.step-line{flex:1;height:2px;background:#e5e7eb;margin:0 12px}
+.step-line.done{background:#22C55E}
+
+/* FORM */
+.form-section{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:24px}
+.form-section-title{font-size:14px;font-weight:500;color:#1a1a2e;margin-bottom:16px;display:flex;align-items:center;gap:8px;padding-bottom:12px;border-bottom:1px solid #f3f4f6}
+.form-grid{display:grid;gap:16px}
+.form-grid-2{grid-template-columns:1fr 1fr}
+.form-grid-3{grid-template-columns:1fr 1fr 1fr}
+.form-field{display:flex;flex-direction:column;gap:6px}
+.form-label{font-size:13px;font-weight:500;color:#374151;display:flex;align-items:center;gap:6px}
+.form-hint{font-size:11px;color:#9ca3af}
+.form-field input,.form-field select,.form-field textarea{font-size:13px;padding:9px 12px;border-radius:8px;border:1px solid #e5e7eb;color:#1a1a2e;font-family:inherit;background:#fff;outline:none;width:100%}
+.form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:#4F46E5;box-shadow:0 0 0 3px rgba(79,70,229,0.08)}
+.form-field textarea{resize:vertical;min-height:80px}
+
+/* RADIO CARDS */
+.radio-grid{display:grid;gap:10px}
+.radio-grid-3{grid-template-columns:repeat(3,1fr)}
+.radio-opt{border:2px solid #e5e7eb;border-radius:10px;padding:14px;text-align:center;cursor:pointer;transition:all 0.15s}
+.radio-opt:hover{border-color:#4F46E5}
+.radio-opt.sel-andamento{border-color:#3B82F6;background:#EFF6FF}
+.radio-opt.sel-concluido{border-color:#F59E0B;background:#FFFBEB}
+.radio-opt.sel-implantado{border-color:#22C55E;background:#F0FDF4}
+.radio-opt.sel-alta{border-color:#EF4444;background:#FEF2F2}
+.radio-opt.sel-media{border-color:#F59E0B;background:#FFFBEB}
+.radio-opt.sel-baixa{border-color:#22C55E;background:#F0FDF4}
+.radio-icon{font-size:24px;margin-bottom:6px}
+.radio-label{font-size:13px;font-weight:500}
+.radio-sub{font-size:11px;color:#6b7280;margin-top:2px}
+
+/* TAGS */
+.tags-box{border:1px solid #e5e7eb;border-radius:8px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;cursor:text;background:#fff;min-height:44px}
+.tags-box:focus-within{border-color:#4F46E5;box-shadow:0 0 0 3px rgba(79,70,229,0.08)}
+.tag-chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:3px 10px;border-radius:20px;background:#EEF2FF;color:#4338ca;border:1px solid #c7d2fe}
+.tag-chip button{border:none;background:none;color:#6366f1;cursor:pointer;font-size:14px;padding:0;line-height:1}
+.tag-inp{border:none;outline:none;font-size:13px;color:#1a1a2e;font-family:inherit;min-width:100px;padding:2px 4px;flex:1}
+.tags-sugestoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag-sug{font-size:11px;padding:2px 10px;border-radius:20px;border:1px solid #e5e7eb;color:#6b7280;cursor:pointer;background:#f9fafb}
+.tag-sug:hover{border-color:#4F46E5;color:#4F46E5;background:#EEF2FF}
+
+/* PREVIEW */
+.preview-wrap{background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;padding:16px}
+.preview-label{font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;font-weight:500}
+.preview-card-mock{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:14px}
+.pv-name{font-size:14px;font-weight:500;margin-bottom:6px}
+.pv-badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.pv-badge{font-size:11px;padding:2px 9px;border-radius:10px}
+.pv-desc{font-size:12px;color:#6b7280;margin-bottom:8px}
+.pv-nota{font-size:11px;color:#6b7280;background:#f9fafb;border-left:3px solid #e5e7eb;padding:5px 8px;border-radius:0 6px 6px 0;margin-bottom:8px;font-style:italic}
+.pv-tags{display:flex;flex-wrap:wrap;gap:4px}
+.pv-tag{font-size:10px;padding:1px 7px;border-radius:8px;background:#f3f4f6;color:#6b7280}
+.preview-info{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid #e5e7eb}
+.pv-info-item{font-size:12px}
+.pv-info-label{color:#9ca3af;font-size:11px;margin-bottom:2px}
+.pv-info-value{color:#1a1a2e;font-weight:500}
+
+/* FORM FOOTER */
+.form-footer-bar{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px 20px}
+.btn-back-form{display:flex;align-items:center;gap:6px;font-size:13px;padding:8px 16px;border-radius:8px;border:1px solid #e5e7eb;background:#fff;color:#6b7280;cursor:pointer;font-family:inherit}
+.btn-back-form:hover{background:#f3f4f6}
+.btn-next-form{display:flex;align-items:center;gap:6px;font-size:13px;padding:8px 18px;border-radius:8px;border:none;background:#4F46E5;color:#fff;cursor:pointer;font-family:inherit;font-weight:500}
+.btn-next-form:hover{background:#4338ca}
+.btn-next-form:disabled{opacity:0.4;cursor:not-allowed}
+.btn-save-form{display:flex;align-items:center;gap:6px;font-size:13px;padding:8px 18px;border-radius:8px;border:none;background:#16A34A;color:#fff;cursor:pointer;font-family:inherit;font-weight:500}
+.btn-save-form:hover{background:#15803D}
+.step-indicator{font-size:12px;color:#9ca3af}
+
+/* SUCCESS */
+.success-page{text-align:center;padding:60px 24px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.success-circle{width:64px;height:64px;border-radius:50%;background:#DCFCE7;display:flex;align-items:center;justify-content:center;font-size:32px;color:#16A34A}
+.success-title{font-size:22px;font-weight:600;color:#1a1a2e}
+.success-sub{font-size:14px;color:#6b7280;max-width:320px}
+.success-btns{display:flex;gap:10px;margin-top:8px}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:#f3f4f6}
+::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:3px}
+
+@media(max-width:900px){
+.kanban{grid-template-columns:1fr}
+.metrics{grid-template-columns:repeat(2,1fr)}
+.sidebar{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-brand">
+    <div class="brand-icon"><i class="ti ti-stack-2"></i></div>
+    <div>
+      <div class="brand-name">Gestor de Fluxos</div>
+      <div class="brand-sub">Marcos — Sorocaba, SP</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="search-wrap">
+      <i class="ti ti-search si"></i>
+      <input type="text" id="search-input" placeholder="Buscar projeto..." oninput="busca=this.value;renderKanban()"/>
+    </div>
+    <button class="btn-novo" onclick="showForm()"><i class="ti ti-plus"></i> Novo projeto</button>
+  </div>
+</div>
+
+<div class="layout">
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <button class="nav-item active" id="nav-todos" onclick="setFiltro('todos')">
+    <i class="ti ti-layout-kanban"></i> Todos os projetos
+    <span class="nav-count" id="cnt-todos">0</span>
+  </button>
+  <button class="nav-item" id="nav-andamento" onclick="setFiltro('andamento')">
+    <i class="ti ti-player-play"></i> Em andamento
+    <span class="nav-count" id="cnt-and">0</span>
+  </button>
+  <button class="nav-item" id="nav-concluido" onclick="setFiltro('concluido')">
+    <i class="ti ti-check"></i> Concluídos
+    <span class="nav-count" id="cnt-conc">0</span>
+  </button>
+  <button class="nav-item" id="nav-implantado" onclick="setFiltro('implantado')">
+    <i class="ti ti-rocket"></i> Implantados
+    <span class="nav-count" id="cnt-impl">0</span>
+  </button>
+  <div class="nav-sep"></div>
+  <div class="nav-label">Por cliente</div>
+  <div id="sidebar-clientes"></div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- KANBAN PAGE -->
+<div class="page-kanban" id="page-kanban">
+  <div class="metrics" id="metrics"></div>
+  <div class="filters" id="filters">
+    <button class="filter-btn active" onclick="setFiltro('todos')" id="fb-todos">Todos</button>
+    <button class="filter-btn" onclick="setFiltro('andamento')" id="fb-andamento">Em andamento</button>
+    <button class="filter-btn" onclick="setFiltro('concluido')" id="fb-concluido">Concluído</button>
+    <button class="filter-btn" onclick="setFiltro('implantado')" id="fb-implantado">Implantado</button>
+    <div class="sort-wrap">
+      <i class="ti ti-arrows-sort" style="color:#9ca3af;font-size:16px"></i>
+      <select onchange="ordenar=this.value;renderKanban()">
+        <option value="data">Mais recente</option>
+        <option value="nome">Nome A-Z</option>
+        <option value="prio">Prioridade</option>
+        <option value="prazo">Prazo</option>
+      </select>
+    </div>
+  </div>
+  <div class="kanban" id="kanban"></div>
+</div>
+
+<!-- FORM PAGE -->
+<div class="page-form" id="page-form">
+  <div>
+    <div class="page-header">
+      <button class="page-back" onclick="hideForm()"><i class="ti ti-arrow-left"></i> Voltar</button>
+    </div>
+    <div class="page-title" id="form-page-title">Novo projeto</div>
+    <div class="page-sub">Preencha as informações do projeto de automação</div>
+  </div>
+
+  <div class="steps-bar">
+    <div class="step-item">
+      <div class="step-circle" id="sc1">1</div>
+      <div class="step-label" id="sl1">Identificação</div>
+    </div>
+    <div class="step-line" id="sline1"></div>
+    <div class="step-item">
+      <div class="step-circle" id="sc2">2</div>
+      <div class="step-label" id="sl2">Configurações</div>
+    </div>
+    <div class="step-line" id="sline2"></div>
+    <div class="step-item">
+      <div class="step-circle" id="sc3">3</div>
+      <div class="step-label" id="sl3">Revisão</div>
+    </div>
+  </div>
+
+  <div id="form-step-1" class="form-section">
+    <div class="form-section-title"><i class="ti ti-file-text"></i> Informações do projeto</div>
+    <div class="form-grid" style="gap:16px">
+      <div class="form-field">
+        <label class="form-label"><i class="ti ti-file-text" style="font-size:15px"></i> Nome do projeto *</label>
+        <input id="f-nome" placeholder="Ex: Bot de atendimento para clínica" oninput="F.nome=this.value"/>
+      </div>
+      <div class="form-grid form-grid-2">
+        <div class="form-field">
+          <label class="form-label"><i class="ti ti-building" style="font-size:15px"></i> Cliente / Empresa</label>
+          <input id="f-cliente" placeholder="Ex: Clínica Saúde" oninput="F.cliente=this.value"/>
+        </div>
+        <div class="form-field">
+          <label class="form-label"><i class="ti ti-alarm" style="font-size:15px"></i> Prazo de entrega</label>
+          <input id="f-prazo" placeholder="DD/MM/AAAA" oninput="F.prazo=this.value"/>
+        </div>
+      </div>
+      <div class="form-field">
+        <label class="form-label"><i class="ti ti-align-left" style="font-size:15px"></i> Descrição</label>
+        <textarea id="f-desc" placeholder="O que esse fluxo faz? Qual problema resolve?" oninput="F.desc=this.value"></textarea>
+      </div>
+      <div class="form-field">
+        <label class="form-label"><i class="ti ti-notes" style="font-size:15px"></i> Notas internas</label>
+        <textarea id="f-nota" placeholder="Pendências, observações, contato do cliente..." style="min-height:65px" oninput="F.nota=this.value"></textarea>
+        <div class="form-hint">Visível apenas para você no gestor</div>
+      </div>
+      <div class="form-field">
+        <label class="form-label"><i class="ti ti-link" style="font-size:15px"></i> URL do fluxo no n8n</label>
+        <input id="f-url" placeholder="https://n8n-n8n.q9hssd.easypanel.host/..." oninput="F.url=this.value"/>
+      </div>
+    </div>
+  </div>
+
+  <div id="form-step-2" class="form-section" style="display:none">
+    <div class="form-section-title"><i class="ti ti-settings"></i> Configurações do projeto</div>
+    <div class="form-grid" style="gap:20px">
+      <div class="form-field">
+        <label class="form-label"><i class="ti ti-player-play" style="font-size:15px"></i> Status inicial</label>
+        <div class="radio-grid radio-grid-3" id="status-opts">
+          <div class="radio-opt sel-andamento" onclick="setStatus('andamento')">
+            <div class="radio-icon">▶️</div>
+            <div class="radio-label">Em andamento</div>
+            <div class="radio-sub">Em desenvolvimento</div>
+          </div>
+          <div class="radio-opt" onclick="setStatus('concluido')">
+            <div class="radio-icon">✅</div>
+            <div class="radio-label">Concluído</div>
+            <div class="radio-sub">Pronto para deploy</div>
+          </div>
+          <div class="radio-opt" onclick="setStatus('implantado')">
+            <div class="radio-icon">🚀</div>
+            <div class="radio-label">Implantado</div>
+            <div class="radio-sub">Em produção</div>
+          </div>
+        </div>
+      </div>
+      <div class="form-field">
+        <label class="form-label"><i class="ti ti-flag" style="font-size:15px"></i> Prioridade</label>
+        <div class="radio-grid radio-grid-3" id="prio-opts">
+          <div class="radio-opt sel-alta" onclick="setPrio('alta')">
+            <div class="radio-icon">🔴</div>
+            <div class="radio-label">Alta</div>
+            <div class="radio-sub">Urgente</div>
+          </div>
+          <div class="radio-opt" onclick="setPrio('media')">
+            <div class="radio-icon">🟡</div>
+            <div class="radio-label">Média</div>
+            <div class="radio-sub">Normal</div>
+          </div>
+          <div class="radio-opt" onclick="setPrio('baixa')">
+            <div class="radio-icon">🟢</div>
+            <div class="radio-label">Baixa</div>
+            <div class="radio-sub">Sem pressa</div>
+          </div>
+        </div>
+      </div>
+      <div class="form-field">
+        <label class="form-label"><i class="ti ti-tag" style="font-size:15px"></i> Tags</label>
+        <div class="tags-box" id="tags-box" onclick="document.getElementById('tag-inp').focus()">
+          <input id="tag-inp" class="tag-inp" placeholder="Digite e pressione Enter..."
+            onkeydown="if(event.key==='Enter'||event.key===','){event.preventDefault();addTag(this.value);this.value=''}"/>
+        </div>
+        <div class="tags-sugestoes" id="tags-sug"></div>
+        <div class="form-hint">Clique nas sugestões ou digite e pressione Enter</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="form-step-3" class="form-section" style="display:none">
+    <div class="form-section-title"><i class="ti ti-eye"></i> Revisão — prévia do cartão</div>
+    <div class="preview-wrap">
+      <div class="preview-label">Como vai aparecer no gestor</div>
+      <div class="preview-card-mock" id="preview-card"></div>
+      <div class="preview-info" id="preview-info"></div>
+    </div>
+  </div>
+
+  <div class="form-footer-bar">
+    <button class="btn-back-form" id="btn-back-form" onclick="stepBack()" style="visibility:hidden"><i class="ti ti-arrow-left"></i> Voltar</button>
+    <span class="step-indicator" id="step-ind">Passo 1 de 3</span>
+    <button class="btn-next-form" id="btn-next-form" onclick="stepNext()">Próximo <i class="ti ti-arrow-right"></i></button>
+  </div>
+</div>
+
+<!-- SUCCESS PAGE -->
+<div id="page-success" style="display:none">
+  <div class="success-page">
+    <div class="success-circle"><i class="ti ti-check"></i></div>
+    <div class="success-title">Projeto cadastrado!</div>
+    <div class="success-sub" id="success-msg">Projeto adicionado com sucesso.</div>
+    <div class="success-btns">
+      <button class="btn-back-form" onclick="hideForm()"><i class="ti ti-layout-kanban"></i> Ver gestor</button>
+      <button class="btn-novo" onclick="novoForm()"><i class="ti ti-plus"></i> Novo projeto</button>
+    </div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<script>
+const TAGS_SUG=['telegram','postgres','ia','whatsapp','n8n','gpt','webhook','sheets','email','pdf','bot','ocr','clinica','financeiro','logistica','petshop'];
+const CORES_CLI=['#4F46E5','#0891B2','#16A34A','#D97706','#DC2626','#7C3AED','#DB2777','#059669'];
+
+const INIT=[
+  {id:1,nome:"Karine Pet ID — Completo",cliente:"Karine Oliveira",desc:"QR Code → página HTML + Telegram + GPS localização",nota:"GPS funcionando. Aguardando ID Telegram da Karine (Portugal).",status:"implantado",prio:"alta",tags:["petid","telegram","gps","postgres"],data:"13/05/2026",prazo:"",url:"https://n8n-n8n.q9hssd.easypanel.host"},
+  {id:2,nome:"AKD Soluções e Documentos",cliente:"AKD",desc:"Automação de documentos e processos",nota:"",status:"implantado",prio:"alta",tags:["documentos","akd"],data:"17/04/2026",prazo:"",url:""},
+  {id:3,nome:"MESTRE - Portal Lanchonete",cliente:"Lanchonete",desc:"Portal central de automação da lanchonete",nota:"",status:"implantado",prio:"alta",tags:["lanchonete","portal"],data:"25/04/2026",prazo:"",url:""},
+  {id:4,nome:"Clínica Saúde & Bem-Estar",cliente:"Clínica",desc:"Automação completa com chatwoot e kanban",nota:"",status:"implantado",prio:"alta",tags:["clinica","chatwoot"],data:"01/04/2026",prazo:"",url:""},
+  {id:5,nome:"Sistema Logística Completo",cliente:"Interno",desc:"Gestão de logística e entregas automatizada",nota:"",status:"implantado",prio:"alta",tags:["logistica","os"],data:"02/04/2026",prazo:"",url:""},
+  {id:6,nome:"Focinho Gelado - BOT v4",cliente:"Focinho Gelado",desc:"Bot v4 para petshop com agenda inteligente",nota:"",status:"implantado",prio:"alta",tags:["petshop","bot","telegram"],data:"11/03/2026",prazo:"",url:""},
+  {id:7,nome:"Americar Haulers — Despesas & OS",cliente:"Americar",desc:"Controle de despesas e OS via WhatsApp",nota:"",status:"concluido",prio:"alta",tags:["whatsapp","os"],data:"02/04/2026",prazo:"",url:""},
+  {id:8,nome:"Assistente Financeiro Familiar IA",cliente:"Família",desc:"Assistente financeiro GPT-4o para família",nota:"",status:"concluido",prio:"alta",tags:["financeiro","gpt4o"],data:"20/03/2026",prazo:"",url:""},
+  {id:9,nome:"Automação de Faturas",cliente:"Interno",desc:"Email → Sheets → Calendar → Telegram",nota:"",status:"concluido",prio:"alta",tags:["faturas","sheets","email"],data:"18/03/2026",prazo:"",url:""},
+  {id:10,nome:"WhatsApp OCR Ordem de Serviço",cliente:"Interno",desc:"Leitura de OS via imagem com OCR",nota:"",status:"concluido",prio:"alta",tags:["whatsapp","ocr"],data:"10/03/2026",prazo:"",url:""},
+  {id:11,nome:"Petshop Agenda Inteligente",cliente:"Focinho Gelado",desc:"Agendamento inteligente para petshop",nota:"",status:"concluido",prio:"alta",tags:["petshop","agenda"],data:"13/03/2026",prazo:"",url:""},
+  {id:12,nome:"universal_secretaria_clinica_bot",cliente:"Clínica",desc:"Bot secretária universal para clínica",nota:"",status:"concluido",prio:"alta",tags:["clinica","bot"],data:"08/03/2026",prazo:"",url:""},
+  {id:13,nome:"Caixa Postal Inteligente",cliente:"Interno",desc:"Triagem inteligente de emails com IA",nota:"",status:"concluido",prio:"media",tags:["email","ia"],data:"09/03/2026",prazo:"",url:""},
+  {id:14,nome:"Agente Concursos Avalia IA v2",cliente:"Sorocaba",desc:"Agente IA para avaliação de concursos públicos",nota:"Em revisão de prompts.",status:"andamento",prio:"alta",tags:["ia","concursos","gpt"],data:"20/04/2026",prazo:"20/05/2026",url:""},
+  {id:15,nome:"Telegram_Central_Admin",cliente:"Interno",desc:"Central administrativa via Telegram",nota:"Aguardando definição de comandos.",status:"andamento",prio:"alta",tags:["telegram","admin"],data:"03/04/2026",prazo:"",url:""},
+  {id:16,nome:"CORE - Leitura Bots Telegram",cliente:"Interno",desc:"Core central para leitura dos bots",nota:"",status:"andamento",prio:"alta",tags:["telegram","core"],data:"19/04/2026",prazo:"",url:""},
+  {id:17,nome:"orçamento obra",cliente:"Obra",desc:"Automação de orçamentos para obras",nota:"",status:"andamento",prio:"media",tags:["obra","orcamento"],data:"10/04/2026",prazo:"",url:""},
+];
+
+let fluxos=JSON.parse(localStorage.getItem('marcos_gestor_v3')||JSON.stringify(INIT));
+let filtro='todos';
+let busca='';
+let ordenar='data';
+let step=0;
+let editId=null;
+let F={nome:'',cliente:'',desc:'',nota:'',status:'andamento',prio:'alta',tags:[],prazo:'',url:''};
+
+function save(){localStorage.setItem('marcos_gestor_v3',JSON.stringify(fluxos));}
+
+function prazoInfo(prazo,status){
+  if(!prazo||status==='implantado')return null;
+  const[d,m,a]=prazo.split('/');if(!a)return null;
+  const p=new Date(+a,+m-1,+d);
+  const diff=Math.ceil((p-new Date())/(864e5));
+  if(diff<0)return{cls:'prazo-venc',label:`Vencido há ${Math.abs(diff)}d`};
+  if(diff===0)return{cls:'prazo-warn',label:'Vence hoje!'};
+  if(diff<=5)return{cls:'prazo-warn',label:`Vence em ${diff}d`};
+  return{cls:'prazo-ok',label:prazo};
+}
+
+function cliColor(cli){
+  const clientes=[...new Set(fluxos.map(f=>f.cliente).filter(Boolean))];
+  return CORES_CLI[clientes.indexOf(cli)%CORES_CLI.length];
+}
+
+function metrics(){
+  const a=fluxos.filter(f=>f.status==='andamento').length;
+  const c=fluxos.filter(f=>f.status==='concluido').length;
+  const i=fluxos.filter(f=>f.status==='implantado').length;
+  const v=fluxos.filter(f=>{if(!f.prazo||f.status==='implantado')return false;const[d,m,a]=f.prazo.split('/');if(!a)return false;return new Date(+a,+m-1,+d)<new Date();}).length;
+  return{a,c,i,t:fluxos.length,v};
+}
+
+function renderMetrics(){
+  const m=metrics();
+  document.getElementById('metrics').innerHTML=`
+    <div class="metric m-total"><div class="metric-label"><i class="ti ti-stack-2" style="font-size:14px"></i> Total</div><div class="metric-value">${m.t}</div><div class="metric-sub">projetos</div></div>
+    <div class="metric m-and"><div class="metric-label"><i class="ti ti-player-play" style="font-size:14px"></i> Em andamento</div><div class="metric-value">${m.a}</div><div class="metric-sub">em desenvolvimento</div></div>
+    <div class="metric m-conc"><div class="metric-label"><i class="ti ti-check" style="font-size:14px"></i> Concluídos</div><div class="metric-value">${m.c}</div><div class="metric-sub">aguardando deploy</div></div>
+    <div class="metric m-impl"><div class="metric-label"><i class="ti ti-rocket" style="font-size:14px"></i> Implantados</div><div class="metric-value">${m.i}</div><div class="metric-sub">em produção</div></div>
+    <div class="metric ${m.v>0?'m-venc':'m-total'}"><div class="metric-label"><i class="ti ti-chart-bar" style="font-size:14px"></i> Taxa deploy</div><div class="metric-value" style="${m.v>0?'color:#DC2626':''}">${m.v>0?m.v+'⚠':Math.round(m.i/m.t*100)+'%'}</div><div class="metric-sub">${m.v>0?'prazo(s) vencido(s)':'dos projetos ativos'}</div></div>
+  `;
+  document.getElementById('cnt-todos').textContent=m.t;
+  document.getElementById('cnt-and').textContent=m.a;
+  document.getElementById('cnt-conc').textContent=m.c;
+  document.getElementById('cnt-impl').textContent=m.i;
+}
+
+function renderSidebar(){
+  const clientes=[...new Set(fluxos.map(f=>f.cliente).filter(Boolean))].sort();
+  document.getElementById('sidebar-clientes').innerHTML=clientes.map(c=>`
+    <button class="sidebar-cliente" onclick="busca='';document.getElementById('search-input').value='';filtro='todos';busca='${c}';renderKanban()">
+      <div class="cli-dot" style="background:${cliColor(c)}"></div>
+      ${c}
+      <span style="margin-left:auto;font-size:11px;color:#9ca3af">${fluxos.filter(f=>f.cliente===c).length}</span>
+    </button>
+  `).join('');
+}
+
+function filtrarOrdenar(){
+  let lista=filtro==='todos'?[...fluxos]:fluxos.filter(f=>f.status===filtro);
+  if(busca.trim()){
+    const b=busca.toLowerCase();
+    lista=lista.filter(f=>f.nome.toLowerCase().includes(b)||f.desc.toLowerCase().includes(b)||(f.cliente||'').toLowerCase().includes(b)||f.tags.some(t=>t.includes(b)));
+  }
+  if(ordenar==='nome')lista.sort((a,b)=>a.nome.localeCompare(b.nome));
+  else if(ordenar==='prio'){const o={alta:0,media:1,baixa:2};lista.sort((a,b)=>o[a.prio]-o[b.prio]);}
+  else if(ordenar==='prazo')lista.sort((a,b)=>{if(!a.prazo)return 1;if(!b.prazo)return -1;const pd=s=>{const[d,m,a]=s.split('/');return new Date(+a,+m-1,+d)};return pd(a.prazo)-pd(b.prazo);});
+  return lista;
+}
+
+function renderKanban(){
+  renderMetrics();renderSidebar();
+  const lista=filtrarOrdenar();
+  const cols=['andamento','concluido','implantado'];
+  const colLabels={andamento:'Em andamento',concluido:'Concluído',implantado:'Implantado'};
+  const colIcons={andamento:'ti-player-play',concluido:'ti-check',implantado:'ti-rocket'};
+  const colCnt={andamento:'cnt-and',concluido:'cnt-conc',implantado:'cnt-impl'};
+  document.getElementById('kanban').innerHTML=cols.map(status=>{
+    const cards=lista.filter(f=>f.status===status);
+    return`<div class="col">
+      <div class="col-stripe stripe-${status==='andamento'?'and':status==='concluido'?'conc':'impl'}"></div>
+      <div class="col-header">
+        <div class="col-header-left"><i class="ti ${colIcons[status]}" style="font-size:16px"></i>${colLabels[status]}</div>
+        <span class="col-count cnt-${status==='andamento'?'and':status==='concluido'?'conc':'impl'}">${fluxos.filter(f=>f.status===status).length}</span>
+      </div>
+      <div class="col-body">
+        ${cards.map(f=>{
+          const pi=prazoInfo(f.prazo,f.status);
+          return`<div class="card">
+            <div class="card-top">
+              <div class="prio-dot pd-${f.prio}"></div>
+              <div class="card-name">${f.nome}</div>
+            </div>
+            ${f.cliente?`<span class="card-cliente-badge" style="color:${cliColor(f.cliente)};background:${cliColor(f.cliente)}18;border:1px solid ${cliColor(f.cliente)}40"><i class="ti ti-building" style="font-size:11px"></i>${f.cliente}</span>`:''}
+            <div class="card-desc">${f.desc}</div>
+            ${f.nota?`<div class="card-nota">${f.nota}</div>`:''}
+            <div class="card-tags">${f.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+            <div class="card-footer">
+              <div class="card-meta">
+                <span class="card-date"><i class="ti ti-calendar" style="font-size:11px"></i>${f.data}</span>
+                ${pi?`<span class="card-date ${pi.cls}"><i class="ti ti-alarm" style="font-size:11px"></i>${pi.label}</span>`:''}
+              </div>
+              <div class="card-actions">
+                ${f.url?`<button class="act-btn" onclick="window.open('${f.url}','_blank')"><i class="ti ti-external-link" style="font-size:11px"></i></button>`:''}
+                <button class="act-btn" onclick="editFluxo(${f.id})"><i class="ti ti-edit" style="font-size:11px"></i></button>
+                ${status!=='implantado'?`<button class="act-btn act-mover" onclick="mover(${f.id},'${status}')">${status==='andamento'?'→ Concluir':'→ Implantar'}</button>`:''}
+                <button class="act-btn act-del" onclick="del(${f.id})"><i class="ti ti-trash" style="font-size:11px"></i></button>
+              </div>
+            </div>
+          </div>`;
+        }).join('')}
+        ${cards.length===0?`<div class="empty-col"><i class="ti ti-inbox" style="font-size:24px;display:block;margin-bottom:8px"></i>Nenhum projeto</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+  ['todos','andamento','concluido','implantado'].forEach(s=>{
+    document.getElementById('fb-'+s)?.classList.toggle('active',filtro===s);
+    document.getElementById('nav-'+s)?.classList.toggle('active',filtro===s);
+  });
+}
+
+function setFiltro(f){filtro=f;renderKanban();}
+function mover(id,atual){const prox={andamento:'concluido',concluido:'implantado'};const i=fluxos.findIndex(f=>f.id===id);fluxos[i].status=prox[atual];if(prox[atual]==='implantado')fluxos[i].data=new Date().toLocaleDateString('pt-BR');save();renderKanban();}
+function del(id){if(!confirm('Remover este projeto?'))return;fluxos=fluxos.filter(f=>f.id!==id);save();renderKanban();}
+
+function showForm(){
+  novoForm();
+  document.getElementById('page-kanban').style.display='none';
+  document.getElementById('page-form').style.display='flex';
+  document.getElementById('page-success').style.display='none';
+}
+function hideForm(){
+  document.getElementById('page-kanban').style.display='block';
+  document.getElementById('page-form').style.display='none';
+  document.getElementById('page-success').style.display='none';
+  renderKanban();
+}
+function novoForm(){
+  step=0;editId=null;
+  F={nome:'',cliente:'',desc:'',nota:'',status:'andamento',prio:'alta',tags:[],prazo:'',url:''};
+  document.getElementById('form-page-title').textContent='Novo projeto';
+  resetFormFields();updateStep();
+}
+function editFluxo(id){
+  const f=fluxos.find(x=>x.id===id);
+  F={nome:f.nome,cliente:f.cliente||'',desc:f.desc,nota:f.nota||'',status:f.status,prio:f.prio,tags:[...f.tags],prazo:f.prazo||'',url:f.url||''};
+  editId=id;step=0;
+  document.getElementById('form-page-title').textContent='Editar projeto';
+  document.getElementById('page-kanban').style.display='none';
+  document.getElementById('page-form').style.display='flex';
+  document.getElementById('page-success').style.display='none';
+  resetFormFields();updateStep();
+}
+function resetFormFields(){
+  ['nome','cliente','desc','nota','url','prazo'].forEach(k=>{const el=document.getElementById('f-'+k);if(el)el.value=F[k];});
+  renderTags();setStatus(F.status);setPrio(F.prio);
+}
+function updateStep(){
+  [1,2,3].forEach(i=>{
+    document.getElementById('form-step-'+i).style.display=i-1===step?'block':'none';
+    const sc=document.getElementById('sc'+i);
+    const sl=document.getElementById('sl'+i);
+    sc.className='step-circle'+(i-1<step?' done':i-1===step?' active':'');
+    sc.innerHTML=i-1<step?'<i class="ti ti-check" style="font-size:12px"></i>':i;
+    sl.className='step-label'+(i-1<step?' done':i-1===step?' active':'');
+    if(i<3)document.getElementById('sline'+i).className='step-line'+(i<=step?' done':'');
+  });
+  document.getElementById('btn-back-form').style.visibility=step>0?'visible':'hidden';
+  const nextBtn=document.getElementById('btn-next-form');
+  const saveBtn=document.getElementById('btn-save-form');
+  if(step===2){
+    nextBtn.style.display='none';
+    if(!saveBtn){
+      const btn=document.createElement('button');
+      btn.className='btn-save-form';btn.id='btn-save-form';
+      btn.innerHTML='<i class="ti ti-check"></i> Salvar projeto';
+      btn.onclick=salvar;
+      document.querySelector('.form-footer-bar').appendChild(btn);
+    } else saveBtn.style.display='flex';
+    renderPreview();
+  } else {
+    nextBtn.style.display='flex';
+    const sb=document.getElementById('btn-save-form');if(sb)sb.style.display='none';
+  }
+  nextBtn.disabled=!F.nome.trim();
+  document.getElementById('step-ind').textContent=`Passo ${step+1} de 3`;
+  renderTagSugestoes();
+}
+function stepNext(){if(!F.nome.trim())return;step=Math.min(2,step+1);updateStep();}
+function stepBack(){step=Math.max(0,step-1);updateStep();}
+
+function setStatus(s){
+  F.status=s;
+  document.querySelectorAll('#status-opts .radio-opt').forEach((el,i)=>{
+    const vals=['andamento','concluido','implantado'];
+    el.className='radio-opt'+(vals[i]===s?' sel-'+vals[i]:'');
+  });
+}
+function setPrio(p){
+  F.prio=p;
+  document.querySelectorAll('#prio-opts .radio-opt').forEach((el,i)=>{
+    const vals=['alta','media','baixa'];
+    el.className='radio-opt'+(vals[i]===p?' sel-'+vals[i]:'');
+  });
+}
+function addTag(t){t=t.trim().toLowerCase();if(t&&!F.tags.includes(t)){F.tags=[...F.tags,t];}renderTags();renderTagSugestoes();}
+function removeTag(t){F.tags=F.tags.filter(x=>x!==t);renderTags();renderTagSugestoes();}
+function renderTags(){
+  const box=document.getElementById('tags-box');if(!box)return;
+  box.innerHTML=F.tags.map(t=>`<span class="tag-chip">${t}<button onclick="removeTag('${t}')" aria-label="remover ${t}">×</button></span>`).join('')+
+    `<input id="tag-inp" class="tag-inp" placeholder="${F.tags.length?'':'Digite e pressione Enter...'}" onkeydown="if(event.key==='Enter'||event.key===','){event.preventDefault();addTag(this.value);this.value=''}"/>`;
+}
+function renderTagSugestoes(){
+  const el=document.getElementById('tags-sug');if(!el)return;
+  el.innerHTML=TAGS_SUG.filter(t=>!F.tags.includes(t)).map(t=>`<span class="tag-sug" onclick="addTag('${t}')">${t}</span>`).join('');
+}
+function renderPreview(){
+  const pi=prazoInfo(F.prazo,F.status);
+  document.getElementById('preview-card').innerHTML=`
+    <div class="pv-name">${F.nome||'(sem nome)'}</div>
+    <div class="pv-badges">
+      ${F.cliente?`<span class="pv-badge" style="background:${cliColor(F.cliente)}18;color:${cliColor(F.cliente)}">${F.cliente}</span>`:''}
+      <span class="pv-badge" style="background:${F.prio==='alta'?'#FEF2F2':F.prio==='media'?'#FFFBEB':'#F0FDF4'};color:${F.prio==='alta'?'#DC2626':F.prio==='media'?'#D97706':'#16A34A'}">${F.prio==='alta'?'Alta prioridade':F.prio==='media'?'Média prioridade':'Baixa prioridade'}</span>
+      <span class="pv-badge" style="background:#EEF2FF;color:#4338ca">${F.status==='andamento'?'Em andamento':F.status==='concluido'?'Concluído':'Implantado'}</span>
+      ${pi?`<span class="pv-badge" style="background:#FFFBEB;color:#D97706">${pi.label}</span>`:''}
+    </div>
+    ${F.desc?`<div class="pv-desc">${F.desc}</div>`:''}
+    ${F.nota?`<div class="pv-nota">${F.nota}</div>`:''}
+    ${F.tags.length?`<div class="pv-tags">${F.tags.map(t=>`<span class="pv-tag">${t}</span>`).join('')}</div>`:''}
+  `;
+  document.getElementById('preview-info').innerHTML=`
+    <div class="pv-info-item"><div class="pv-info-label">Cliente</div><div class="pv-info-value">${F.cliente||'—'}</div></div>
+    <div class="pv-info-item"><div class="pv-info-label">Prazo</div><div class="pv-info-value">${F.prazo||'—'}</div></div>
+    <div class="pv-info-item"><div class="pv-info-label">Tags</div><div class="pv-info-value">${F.tags.length?F.tags.join(', '):'—'}</div></div>
+  `;
+}
+function salvar(){
+  if(!F.nome.trim())return;
+  if(editId){
+    const i=fluxos.findIndex(f=>f.id===editId);
+    fluxos[i]={...fluxos[i],...F,tags:[...F.tags]};
+  } else {
+    const newId=Math.max(0,...fluxos.map(f=>f.id))+1;
+    fluxos.push({id:newId,...F,tags:[...F.tags],data:new Date().toLocaleDateString('pt-BR')});
+  }
+  save();
+  document.getElementById('page-form').style.display='none';
+  document.getElementById('page-success').style.display='block';
+  document.getElementById('success-msg').textContent=`"${F.nome}" foi ${editId?'atualizado':'adicionado'} com sucesso!`;
+}
+
+renderKanban();
+</script>
+</body>
+</html>
