@@ -7,14 +7,14 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Segoe UI',Arial,sans-serif;background:#f4f5f7;min-height:100vh}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#0d0d0d;min-height:100vh;color:#f0d060}
 .topbar{background:#0a0a0a;border-bottom:1px solid #c9a22740;padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
 .brand{display:flex;align-items:center;gap:10px}
 .brand-kp{font-size:20px;font-weight:700;color:#c9a227;font-family:Georgia,serif}
 .brand-name{font-size:14px;font-weight:600;color:#f0d060}
 .brand-sub{font-size:11px;color:#c9a22799}
 .topbar-right{display:flex;align-items:center;gap:12px}
-.user-badge{font-size:13px;color:#c9a227}
+.user-badge{font-size:12px;color:#c9a22799}
 .btn-logout{font-size:12px;padding:5px 14px;border-radius:8px;border:1px solid #c9a22740;background:transparent;color:#c9a22799;cursor:pointer;font-family:inherit}
 .btn-logout:hover{border-color:#c9a227;color:#c9a227}
 
@@ -26,10 +26,16 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f4f5f7;min-height:100vh
 .login-title{font-size:18px;font-weight:600;color:#f0d060;margin-top:4px}
 .login-sub{font-size:13px;color:#c9a22799;margin-top:4px}
 .form-group{margin-bottom:16px}
-.form-label{font-size:13px;color:#c9a227;margin-bottom:6px;display:block}
+.form-label{font-size:13px;color:#c9a227;margin-bottom:6px;display:block;font-weight:500}
 .form-input{width:100%;padding:10px 14px;border-radius:8px;border:1px solid #c9a22740;background:#1a1400;color:#f0d060;font-size:14px;font-family:inherit;outline:none}
-.form-input:focus{border-color:#c9a227}
+.form-input:focus{border-color:#c9a227;box-shadow:0 0 0 3px rgba(201,162,39,0.1)}
 .form-input::placeholder{color:#c9a22755}
+.form-select{width:100%;padding:10px 14px;border-radius:8px;border:1px solid #c9a22740;background:#1a1400;color:#f0d060;font-size:14px;font-family:inherit;outline:none;cursor:pointer}
+.form-select:focus{border-color:#c9a227}
+.form-select option{background:#1a1400;color:#f0d060}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-textarea{width:100%;padding:10px 14px;border-radius:8px;border:1px solid #c9a22740;background:#1a1400;color:#f0d060;font-size:14px;font-family:inherit;outline:none;resize:vertical;min-height:80px}
+.form-textarea:focus{border-color:#c9a227}
 .btn-login{width:100%;padding:12px;border-radius:8px;border:none;background:#c9a227;color:#0a0a0a;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:8px}
 .btn-login:hover{background:#b8911f}
 .login-err{background:#2d0a0a;border:1px solid #7a1a1a;border-radius:8px;padding:10px 14px;font-size:13px;color:#f08080;margin-top:12px;display:none}
@@ -38,16 +44,15 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f4f5f7;min-height:100vh
 .forgot-link:hover{color:#c9a227}
 
 /* MAIN */
-.main{padding:24px;max-width:900px;margin:0 auto}
+.main{padding:24px;max-width:960px;margin:0 auto}
 
 /* WELCOME */
-.welcome{background:#111;border:1px solid #c9a22730;border-radius:12px;padding:20px 24px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between}
+.welcome{background:#111;border:1px solid #c9a22730;border-radius:12px;padding:20px 24px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .welcome-text h2{font-size:18px;color:#f0d060;font-weight:500}
 .welcome-text p{font-size:13px;color:#c9a22799;margin-top:4px}
 .status-badge{font-size:12px;padding:4px 14px;border-radius:20px;font-weight:500}
 .status-ativo{background:#0f2000;color:#7cba30;border:1px solid #3a6010}
 .status-vencido{background:#2d0a0a;color:#f08080;border:1px solid #7a1a1a}
-.status-pendente{background:#2d1a00;color:#f0a020;border:1px solid #7a4a00}
 
 /* METRICS */
 .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
@@ -57,17 +62,20 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f4f5f7;min-height:100vh
 .metric-sub{font-size:11px;color:#c9a22760;margin-top:4px}
 
 /* TABS */
-.tabs{display:flex;gap:0;border-bottom:1px solid #c9a22730;margin-bottom:20px}
-.tab{padding:10px 20px;font-size:13px;color:#c9a22799;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit;background:none;border-top:none;border-left:none;border-right:none}
+.tabs{display:flex;gap:0;border-bottom:1px solid #c9a22730;margin-bottom:20px;overflow-x:auto}
+.tab{padding:10px 20px;font-size:13px;color:#c9a22799;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit;background:none;border-top:none;border-left:none;border-right:none;white-space:nowrap}
 .tab.active{color:#c9a227;border-bottom:2px solid #c9a227}
 .tab:hover{color:#f0d060}
+.tab-content{display:none}
+.tab-content.active{display:block}
 
 /* CARDS */
 .card{background:#111;border:1px solid #c9a22730;border-radius:12px;padding:20px;margin-bottom:12px}
-.card-title{font-size:14px;font-weight:500;color:#f0d060;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.card-title{font-size:14px;font-weight:500;color:#f0d060;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 
 /* PET CARD */
-.pet-card{background:#111;border:1px solid #c9a22730;border-radius:12px;padding:16px;display:flex;align-items:center;gap:16px;margin-bottom:10px}
+.pet-card{background:#111;border:1px solid #c9a22730;border-radius:12px;padding:16px;display:flex;align-items:center;gap:16px;margin-bottom:10px;transition:border-color 0.2s}
+.pet-card:hover{border-color:#c9a22760}
 .pet-avatar{width:56px;height:56px;border-radius:50%;background:#1a1400;border:2px solid #c9a227;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
 .pet-info{flex:1}
 .pet-name{font-size:16px;font-weight:600;color:#f0d060}
@@ -75,9 +83,26 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f4f5f7;min-height:100vh
 .pet-id{font-size:11px;color:#c9a227;margin-top:4px;font-family:monospace}
 .pet-badges{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .pet-badge{font-size:11px;padding:2px 10px;border-radius:10px;background:#1a1400;color:#c9a227;border:1px solid #c9a22730}
-.pet-actions{display:flex;gap:6px}
+.pet-actions{display:flex;gap:6px;flex-shrink:0}
 .btn-sm{font-size:11px;padding:5px 12px;border-radius:6px;border:1px solid #c9a22740;background:transparent;color:#c9a22799;cursor:pointer;font-family:inherit}
 .btn-sm:hover{border-color:#c9a227;color:#c9a227}
+.btn-sm-danger{font-size:11px;padding:5px 12px;border-radius:6px;border:1px solid #7a1a1a40;background:transparent;color:#f0808099;cursor:pointer;font-family:inherit}
+.btn-sm-danger:hover{border-color:#7a1a1a;color:#f08080}
+
+/* BOTÃO PRINCIPAL */
+.btn-primary{padding:10px 20px;border-radius:8px;border:none;background:#c9a227;color:#0a0a0a;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:6px}
+.btn-primary:hover{background:#b8911f}
+.btn-secondary{padding:10px 20px;border-radius:8px;border:1px solid #c9a22740;background:transparent;color:#c9a22799;font-size:13px;cursor:pointer;font-family:inherit}
+.btn-secondary:hover{border-color:#c9a227;color:#c9a227}
+.btn-danger{padding:10px 20px;border-radius:8px;border:1px solid #7a1a1a;background:#2d0a0a;color:#f08080;font-size:13px;cursor:pointer;font-family:inherit}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal{background:#111;border:1px solid #c9a22740;border-radius:16px;padding:24px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto}
+.modal-title{font-size:16px;font-weight:600;color:#f0d060;margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+.alert-ok{background:#0a2d0a;border:1px solid #1a7a1a;border-radius:8px;padding:10px 14px;font-size:13px;color:#80f080;margin-bottom:12px;display:none}
+.alert-err{background:#2d0a0a;border:1px solid #7a1a1a;border-radius:8px;padding:10px 14px;font-size:13px;color:#f08080;margin-bottom:12px;display:none}
 
 /* SCAN TABLE */
 .scan-table{width:100%;border-collapse:collapse;font-size:13px}
@@ -98,26 +123,26 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f4f5f7;min-height:100vh
 .btn-renovar:hover{background:#b8911f}
 .btn-pix{width:100%;padding:12px;border-radius:8px;border:1px solid #c9a22740;background:transparent;color:#c9a227;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:8px}
 .btn-pix:hover{background:#1a1400}
-.info-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #c9a22720;font-size:13px}
+.info-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #c9a22720;font-size:13px;align-items:center}
 .info-row:last-child{border-bottom:none}
 .info-label{color:#c9a22799}
-.info-value{color:#f0d060;font-weight:500}
-.venc-warn{background:#2d1a00;border:1px solid #7a4a00;border-radius:8px;padding:10px 14px;font-size:13px;color:#f0a020;margin-bottom:12px;display:none}
-.tab-content{display:none}
-.tab-content.active{display:block}
+.info-value{color:#f0d060;font-weight:500;text-align:right}
 .empty-state{text-align:center;padding:40px;color:#c9a22755;font-size:14px}
 .empty-icon{font-size:40px;margin-bottom:12px;display:block}
+.loading{text-align:center;padding:20px;color:#c9a22799;font-size:13px}
+.sep{height:1px;background:#c9a22720;margin:16px 0}
 
 @media(max-width:600px){
 .metrics{grid-template-columns:repeat(2,1fr)}
 .pet-card{flex-direction:column;text-align:center}
 .pet-actions{justify-content:center}
+.form-grid{grid-template-columns:1fr}
 }
 </style>
 </head>
 <body>
 
-<!-- LOGIN PAGE -->
+<!-- LOGIN -->
 <div class="login-page" id="login-page">
   <div class="login-card">
     <div class="login-logo">
@@ -125,32 +150,27 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f4f5f7;min-height:100vh
       <div class="login-title">Karine Pet ID</div>
       <div class="login-sub">Painel do Tutor</div>
     </div>
-    <div id="login-form">
-      <div class="form-group">
-        <label class="form-label">E-mail</label>
-        <input class="form-input" id="email" type="email" placeholder="seu@email.com"/>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Senha</label>
-        <input class="form-input" id="senha" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')login()"/>
-      </div>
-      <button class="btn-login" onclick="login()">Entrar no painel</button>
-      <div class="login-err" id="login-err"></div>
-      <div class="login-msg" id="login-msg"></div>
-      <div class="forgot-link" onclick="forgotPassword()">Esqueci minha senha</div>
+    <div class="form-group">
+      <label class="form-label">E-mail</label>
+      <input class="form-input" id="email" type="email" placeholder="seu@email.com"/>
     </div>
+    <div class="form-group">
+      <label class="form-label">Senha</label>
+      <input class="form-input" id="senha" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')login()"/>
+    </div>
+    <button class="btn-login" onclick="login()">Entrar no painel</button>
+    <div class="login-err" id="login-err"></div>
+    <div class="login-msg" id="login-msg"></div>
+    <div class="forgot-link" onclick="forgotPassword()">Esqueci minha senha</div>
   </div>
 </div>
 
-<!-- MAIN APP -->
+<!-- APP -->
 <div id="app" style="display:none">
   <div class="topbar">
     <div class="brand">
       <div class="brand-kp">KP</div>
-      <div>
-        <div class="brand-name">Karine Pet ID</div>
-        <div class="brand-sub">Painel do Tutor</div>
-      </div>
+      <div><div class="brand-name">Karine Pet ID</div><div class="brand-sub">Painel do Tutor</div></div>
     </div>
     <div class="topbar-right">
       <span class="user-badge" id="user-email-display"></span>
@@ -161,33 +181,17 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f4f5f7;min-height:100vh
   <div class="main">
     <div class="welcome">
       <div class="welcome-text">
-        <h2 id="welcome-nome">Olá, Tutor!</h2>
-        <p id="welcome-sub">Gerencie seus pets e assinatura</p>
+        <h2 id="welcome-nome">Olá!</h2>
+        <p id="welcome-sub">Bem-vindo ao seu painel Karine Pet ID</p>
       </div>
       <span class="status-badge status-ativo" id="status-badge">● Ativo</span>
     </div>
 
     <div class="metrics">
-      <div class="metric">
-        <div class="metric-label">Pets cadastrados</div>
-        <div class="metric-value" id="m-pets">—</div>
-        <div class="metric-sub">ativos</div>
-      </div>
-      <div class="metric">
-        <div class="metric-label">Scans este mês</div>
-        <div class="metric-value" id="m-scans">—</div>
-        <div class="metric-sub">QR Code lidos</div>
-      </div>
-      <div class="metric">
-        <div class="metric-label">Plano</div>
-        <div class="metric-value" id="m-plano">—</div>
-        <div class="metric-sub" id="m-plano-sub">—</div>
-      </div>
-      <div class="metric">
-        <div class="metric-label">Vencimento</div>
-        <div class="metric-value" id="m-venc">—</div>
-        <div class="metric-sub" id="m-venc-sub">—</div>
-      </div>
+      <div class="metric"><div class="metric-label">Pets cadastrados</div><div class="metric-value" id="m-pets">—</div><div class="metric-sub">ativos</div></div>
+      <div class="metric"><div class="metric-label">Scans este mês</div><div class="metric-value" id="m-scans">—</div><div class="metric-sub">QR Code lidos</div></div>
+      <div class="metric"><div class="metric-label">Plano</div><div class="metric-value" id="m-plano">—</div><div class="metric-sub" id="m-plano-sub">—</div></div>
+      <div class="metric"><div class="metric-label">Vencimento</div><div class="metric-value" id="m-venc">—</div><div class="metric-sub" id="m-venc-sub">—</div></div>
     </div>
 
     <div class="tabs">
@@ -199,64 +203,117 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f4f5f7;min-height:100vh
 
     <!-- PETS -->
     <div class="tab-content active" id="tab-pets">
-      <div id="pets-list"><div class="empty-state"><span class="empty-icon">🐾</span>Carregando pets...</div></div>
+      <div class="card">
+        <div class="card-title">
+          <span>🐾 Meus pets</span>
+          <button class="btn-primary" onclick="abrirModalPet()">+ Cadastrar pet</button>
+        </div>
+        <div id="pets-list"><div class="loading">Carregando...</div></div>
+      </div>
     </div>
 
     <!-- SCANS -->
     <div class="tab-content" id="tab-scans">
       <div class="card">
         <div class="card-title">📍 Histórico de localizações</div>
-        <div id="scans-list"><div class="empty-state"><span class="empty-icon">📍</span>Carregando histórico...</div></div>
+        <div id="scans-list"><div class="loading">Carregando...</div></div>
       </div>
     </div>
 
     <!-- ASSINATURA -->
     <div class="tab-content" id="tab-assinatura">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-        <div>
-          <div class="card">
-            <div class="card-title">💳 Detalhes da assinatura</div>
-            <div id="assinatura-info"></div>
+        <div class="card"><div class="card-title">💳 Detalhes</div><div id="assinatura-info"></div></div>
+        <div class="plan-card">
+          <div class="plan-name">Plano Mensal</div>
+          <div class="plan-price">R$ 49<span>,90/mês</span></div>
+          <div class="plan-items">
+            <div class="plan-item">QR Code de identificação</div>
+            <div class="plan-item">Alerta via Telegram</div>
+            <div class="plan-item">Localização GPS</div>
+            <div class="plan-item">Página do pet personalizada</div>
+            <div class="plan-item">Suporte via WhatsApp</div>
           </div>
-        </div>
-        <div>
-          <div class="plan-card">
-            <div class="plan-name">Plano Mensal</div>
-            <div class="plan-price">R$ 49<span>,90/mês</span></div>
-            <div class="plan-items">
-              <div class="plan-item">QR Code de identificação</div>
-              <div class="plan-item">Alerta via Telegram</div>
-              <div class="plan-item">Localização GPS</div>
-              <div class="plan-item">Página do pet personalizada</div>
-              <div class="plan-item">Suporte via WhatsApp</div>
-            </div>
-            <button class="btn-renovar" onclick="renovar()">Renovar assinatura</button>
-            <button class="btn-pix" onclick="pagarPix()">📱 Pagar via Pix</button>
-          </div>
+          <button class="btn-renovar" onclick="renovar()">Renovar assinatura</button>
+          <button class="btn-pix" onclick="pagarPix()">📱 Pagar via Pix</button>
         </div>
       </div>
     </div>
 
     <!-- CONTA -->
     <div class="tab-content" id="tab-conta">
-      <div class="card">
-        <div class="card-title">👤 Meus dados</div>
-        <div id="conta-info"></div>
-        <button class="btn-sm" style="margin-top:16px" onclick="alterarSenha()">Alterar senha</button>
+      <div class="card"><div class="card-title">👤 Meus dados</div><div id="conta-info"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CADASTRAR/EDITAR PET -->
+<div class="modal-bg" id="modal-pet" style="display:none" onclick="if(event.target===this)fecharModalPet()">
+  <div class="modal">
+    <div class="modal-title" id="modal-pet-title">🐾 Cadastrar novo pet</div>
+    <div class="alert-ok" id="modal-ok"></div>
+    <div class="alert-err" id="modal-err"></div>
+
+    <div class="form-group">
+      <label class="form-label">Nome do pet *</label>
+      <input class="form-input" id="p-nome" placeholder="Ex: Bob"/>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Espécie *</label>
+        <select class="form-select" id="p-especie">
+          <option value="">Selecione</option>
+          <option value="Cão">🐶 Cão</option>
+          <option value="Gato">🐱 Gato</option>
+          <option value="Pássaro">🐦 Pássaro</option>
+          <option value="Coelho">🐰 Coelho</option>
+          <option value="Outro">🐾 Outro</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Raça</label>
+        <input class="form-input" id="p-raca" placeholder="Ex: Labrador"/>
       </div>
     </div>
-
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Cor</label>
+        <input class="form-input" id="p-cor" placeholder="Ex: Amarelo"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Porte</label>
+        <select class="form-select" id="p-porte">
+          <option value="">Selecione</option>
+          <option value="Pequeno">Pequeno</option>
+          <option value="Médio">Médio</option>
+          <option value="Grande">Grande</option>
+          <option value="Gigante">Gigante</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Observações</label>
+      <textarea class="form-textarea" id="p-obs" placeholder="Informações importantes sobre o pet..."></textarea>
+    </div>
+    <div class="sep"></div>
+    <div style="font-size:12px;color:#c9a22799;margin-bottom:12px">
+      O ID do QR Code será gerado automaticamente. Você receberá o pingente após o cadastro.
+    </div>
+    <div class="modal-btns">
+      <button class="btn-secondary" onclick="fecharModalPet()">Cancelar</button>
+      <button class="btn-primary" onclick="salvarPet()" id="btn-salvar-pet">💾 Salvar pet</button>
+    </div>
   </div>
 </div>
 
 <script>
 const SUPA_URL='https://iaoscrszjhbxtlkheqno.supabase.co';
 const SUPA_KEY='sb_publishable_v3_TPOxnGh1-P1m7MF4Upg_lboBamxx';
-const {createClient}=supabase;
+const{createClient}=supabase;
 const sb=createClient(SUPA_URL,SUPA_KEY);
 
-let userData=null;
-let assinaturaData=null;
+let assId=null;
+let editPetId=null;
 
 async function login(){
   const email=document.getElementById('email').value.trim();
@@ -276,9 +333,8 @@ async function forgotPassword(){
   const msg=document.getElementById('login-msg');
   err.style.display='none';msg.style.display='none';
   if(!email){err.textContent='Digite seu e-mail primeiro.';err.style.display='block';return;}
-  const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.href});
-  if(error){err.textContent='Erro ao enviar e-mail.';err.style.display='block';return;}
-  msg.textContent='E-mail de recuperação enviado! Verifique sua caixa de entrada.';msg.style.display='block';
+  await sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.href});
+  msg.textContent='E-mail de recuperação enviado!';msg.style.display='block';
 }
 
 async function logout(){
@@ -296,86 +352,78 @@ async function carregarApp(user){
 
 async function carregarDados(email){
   const{data:ass}=await sb.from('assinaturas').select('*').eq('tutor_email',email).single();
-  if(ass){
-    assinaturaData=ass;
-    document.getElementById('welcome-nome').textContent='Olá, '+ass.tutor_nome+'!';
-    document.getElementById('welcome-sub').textContent='Bem-vindo ao seu painel Karine Pet ID';
-    document.getElementById('m-plano').textContent=ass.plano.charAt(0).toUpperCase()+ass.plano.slice(1);
-    const venc=new Date(ass.vencimento);
-    const hoje=new Date();
-    const diff=Math.ceil((venc-hoje)/(1000*60*60*24));
-    document.getElementById('m-venc').textContent=venc.toLocaleDateString('pt-BR');
-    const badge=document.getElementById('status-badge');
-    if(ass.status==='ativo'&&diff>0){
-      badge.textContent='● Ativo';badge.className='status-badge status-ativo';
-      document.getElementById('m-venc-sub').textContent='em '+diff+' dias';
-      document.getElementById('m-plano-sub').textContent='ativo';
-    } else {
-      badge.textContent='● Vencido';badge.className='status-badge status-vencido';
-      document.getElementById('m-venc-sub').textContent='VENCIDO';
-    }
-    renderAssinatura(ass);
-    renderConta(ass);
-    await carregarPets(ass.id);
-    await carregarScans(email);
-  }
+  if(!ass)return;
+  assId=ass.id;
+  document.getElementById('welcome-nome').textContent='Olá, '+ass.tutor_nome+'!';
+  document.getElementById('m-plano').textContent=ass.plano.charAt(0).toUpperCase()+ass.plano.slice(1);
+  const venc=new Date(ass.vencimento);
+  const diff=Math.ceil((venc-new Date())/(864e5));
+  document.getElementById('m-venc').textContent=venc.toLocaleDateString('pt-BR');
+  document.getElementById('m-venc-sub').textContent=diff>0?'em '+diff+' dias':'VENCIDO';
+  document.getElementById('m-plano-sub').textContent=ass.status;
+  const badge=document.getElementById('status-badge');
+  badge.textContent=ass.status==='ativo'&&diff>0?'● Ativo':'● Vencido';
+  badge.className='status-badge '+(ass.status==='ativo'&&diff>0?'status-ativo':'status-vencido');
+  renderAssinatura(ass);
+  renderConta(ass);
+  await carregarPets();
+  await carregarScans();
 }
 
-async function carregarPets(assId){
-  const{data:pets}=await sb.from('pets_saas').select('*').eq('assinatura_id',assId);
-  document.getElementById('m-pets').textContent=pets?pets.length:0;
+async function carregarPets(){
+  const{data:pets}=await sb.from('pets_saas').select('*').eq('assinatura_id',assId).order('created_at',{ascending:false});
+  document.getElementById('m-pets').textContent=pets?pets.filter(p=>p.ativo).length:0;
   const el=document.getElementById('pets-list');
-  if(!pets||pets.length===0){el.innerHTML='<div class="empty-state"><span class="empty-icon">🐾</span>Nenhum pet cadastrado ainda.</div>';return;}
+  if(!pets||pets.length===0){
+    el.innerHTML='<div class="empty-state"><span class="empty-icon">🐾</span>Nenhum pet cadastrado ainda.<br><br><button class="btn-primary" onclick="abrirModalPet()" style="margin:0 auto">+ Cadastrar primeiro pet</button></div>';
+    return;
+  }
   el.innerHTML=pets.map(p=>`
     <div class="pet-card">
-      <div class="pet-avatar">${p.especie==='Cão'?'🐶':p.especie==='Gato'?'🐱':'🐾'}</div>
+      <div class="pet-avatar">${p.especie==='Cão'?'🐶':p.especie==='Gato'?'🐱':p.especie==='Pássaro'?'🐦':p.especie==='Coelho'?'🐰':'🐾'}</div>
       <div class="pet-info">
         <div class="pet-name">${p.nome}</div>
-        <div class="pet-breed">${p.especie||''} ${p.raca?'• '+p.raca:''}</div>
-        <div class="pet-id">${p.pet_id}</div>
+        <div class="pet-breed">${p.especie||''}${p.raca?' • '+p.raca:''}</div>
+        <div class="pet-id">ID: ${p.pet_id}</div>
         <div class="pet-badges">
           ${p.cor?`<span class="pet-badge">🎨 ${p.cor}</span>`:''}
           ${p.porte?`<span class="pet-badge">📏 ${p.porte}</span>`:''}
           <span class="pet-badge" style="${p.ativo?'color:#7cba30':'color:#f08080'}">${p.ativo?'● Ativo':'● Inativo'}</span>
         </div>
+        ${p.obs?`<div style="font-size:12px;color:#c9a22799;margin-top:6px">${p.obs}</div>`:''}
       </div>
       <div class="pet-actions">
-        <button class="btn-sm" onclick="verQR('${p.pet_id}')">Ver QR</button>
-        <button class="btn-sm" onclick="editarPet('${p.pet_id}')">Editar</button>
+        <button class="btn-sm" onclick="verPagina('${p.pet_id}')">Ver página</button>
+        <button class="btn-sm" onclick="editarPet(${p.id})">Editar</button>
       </div>
     </div>
   `).join('');
 }
 
-async function carregarScans(email){
-  const hoje=new Date();
-  const mesPassado=new Date(hoje.getFullYear(),hoje.getMonth(),1);
-  const{data:scans}=await sb.from('scan_historico').select('*').gte('scanned_at',mesPassado.toISOString()).order('scanned_at',{ascending:false}).limit(20);
+async function carregarScans(){
+  const mesPassado=new Date();mesPassado.setDate(1);mesPassado.setHours(0,0,0,0);
+  const{data:scans}=await sb.from('scan_historico').select('*').gte('scanned_at',mesPassado.toISOString()).order('scanned_at',{ascending:false}).limit(30);
   document.getElementById('m-scans').textContent=scans?scans.length:0;
   const el=document.getElementById('scans-list');
   if(!scans||scans.length===0){el.innerHTML='<div class="empty-state"><span class="empty-icon">📍</span>Nenhum scan registrado este mês.</div>';return;}
   el.innerHTML=`<table class="scan-table">
     <thead><tr><th>Pet</th><th>Data/Hora</th><th>Cidade</th><th>GPS</th></tr></thead>
-    <tbody>${scans.map(s=>`
-      <tr>
-        <td>${s.pet_id||'—'}</td>
-        <td>${new Date(s.scanned_at||s.horario).toLocaleString('pt-BR')}</td>
-        <td>${s.cidade||'—'}</td>
-        <td>${s.latitude?`<a href="https://maps.google.com/?q=${s.latitude},${s.longitude}" target="_blank" style="color:#c9a227">Ver mapa</a>`:'—'}</td>
-      </tr>`).join('')}
-    </tbody>
+    <tbody>${scans.map(s=>`<tr>
+      <td>${s.pet_id||'—'}</td>
+      <td>${new Date(s.scanned_at||s.horario).toLocaleString('pt-BR')}</td>
+      <td>${s.cidade||'—'}</td>
+      <td>${s.latitude?`<a href="https://maps.google.com/?q=${s.latitude},${s.longitude}" target="_blank" style="color:#c9a227">📍 Ver mapa</a>`:'—'}</td>
+    </tr>`).join('')}</tbody>
   </table>`;
 }
 
 function renderAssinatura(ass){
-  const venc=new Date(ass.vencimento).toLocaleDateString('pt-BR');
-  const ini=new Date(ass.inicio).toLocaleDateString('pt-BR');
   document.getElementById('assinatura-info').innerHTML=`
     <div class="info-row"><span class="info-label">Plano</span><span class="info-value">${ass.plano}</span></div>
     <div class="info-row"><span class="info-label">Status</span><span class="info-value">${ass.status}</span></div>
     <div class="info-row"><span class="info-label">Valor</span><span class="info-value">R$ ${parseFloat(ass.valor).toFixed(2)}</span></div>
-    <div class="info-row"><span class="info-label">Início</span><span class="info-value">${ini}</span></div>
-    <div class="info-row"><span class="info-label">Vencimento</span><span class="info-value">${venc}</span></div>
+    <div class="info-row"><span class="info-label">Início</span><span class="info-value">${new Date(ass.inicio).toLocaleDateString('pt-BR')}</span></div>
+    <div class="info-row"><span class="info-label">Vencimento</span><span class="info-value">${new Date(ass.vencimento).toLocaleDateString('pt-BR')}</span></div>
   `;
 }
 
@@ -383,8 +431,85 @@ function renderConta(ass){
   document.getElementById('conta-info').innerHTML=`
     <div class="info-row"><span class="info-label">Nome</span><span class="info-value">${ass.tutor_nome}</span></div>
     <div class="info-row"><span class="info-label">E-mail</span><span class="info-value">${ass.tutor_email}</span></div>
-    <div class="info-row"><span class="info-label">Telegram Chat ID</span><span class="info-value">${ass.telegram_chat_id||'Não configurado'}</span></div>
+    <div class="info-row"><span class="info-label">Telegram</span><span class="info-value">${ass.telegram_chat_id||'Não configurado'}</span></div>
+    <div style="margin-top:16px"><button class="btn-secondary" onclick="alterarSenha()">Alterar senha</button></div>
   `;
+}
+
+function gerarPetId(nome){
+  const n=nome.toUpperCase().replace(/[^A-Z]/g,'').substring(0,3);
+  const ano=new Date().getFullYear();
+  const num=String(Math.floor(Math.random()*900)+100);
+  return n+'-'+ano+'-'+num;
+}
+
+function abrirModalPet(pet){
+  editPetId=null;
+  document.getElementById('modal-pet-title').textContent='🐾 Cadastrar novo pet';
+  document.getElementById('p-nome').value='';
+  document.getElementById('p-especie').value='';
+  document.getElementById('p-raca').value='';
+  document.getElementById('p-cor').value='';
+  document.getElementById('p-porte').value='';
+  document.getElementById('p-obs').value='';
+  document.getElementById('modal-ok').style.display='none';
+  document.getElementById('modal-err').style.display='none';
+  document.getElementById('modal-pet').style.display='flex';
+}
+
+async function editarPet(id){
+  const{data:p}=await sb.from('pets_saas').select('*').eq('id',id).single();
+  if(!p)return;
+  editPetId=id;
+  document.getElementById('modal-pet-title').textContent='✏️ Editar pet — '+p.nome;
+  document.getElementById('p-nome').value=p.nome||'';
+  document.getElementById('p-especie').value=p.especie||'';
+  document.getElementById('p-raca').value=p.raca||'';
+  document.getElementById('p-cor').value=p.cor||'';
+  document.getElementById('p-porte').value=p.porte||'';
+  document.getElementById('p-obs').value=p.obs||'';
+  document.getElementById('modal-ok').style.display='none';
+  document.getElementById('modal-err').style.display='none';
+  document.getElementById('modal-pet').style.display='flex';
+}
+
+function fecharModalPet(){document.getElementById('modal-pet').style.display='none';}
+
+async function salvarPet(){
+  const nome=document.getElementById('p-nome').value.trim();
+  const especie=document.getElementById('p-especie').value;
+  const ok=document.getElementById('modal-ok');
+  const err=document.getElementById('modal-err');
+  ok.style.display='none';err.style.display='none';
+  if(!nome||!especie){err.textContent='Nome e espécie são obrigatórios.';err.style.display='block';return;}
+  const btn=document.getElementById('btn-salvar-pet');
+  btn.textContent='Salvando...';btn.disabled=true;
+  const dados={
+    nome,especie,
+    raca:document.getElementById('p-raca').value.trim(),
+    cor:document.getElementById('p-cor').value.trim(),
+    porte:document.getElementById('p-porte').value,
+    obs:document.getElementById('p-obs').value.trim(),
+  };
+  let error;
+  if(editPetId){
+    const res=await sb.from('pets_saas').update(dados).eq('id',editPetId);
+    error=res.error;
+  } else {
+    const pet_id=gerarPetId(nome);
+    const res=await sb.from('pets_saas').insert({...dados,pet_id,assinatura_id:assId,ativo:true});
+    error=res.error;
+  }
+  btn.textContent='💾 Salvar pet';btn.disabled=false;
+  if(error){err.textContent='Erro ao salvar: '+error.message;err.style.display='block';return;}
+  ok.textContent=editPetId?'Pet atualizado com sucesso!':'Pet cadastrado! Em breve você receberá o pingente.';
+  ok.style.display='block';
+  await carregarPets();
+  setTimeout(fecharModalPet,2000);
+}
+
+function verPagina(petId){
+  window.open('https://n8n-n8n.q9hssd.easypanel.host/webhook/karine-qr-scan/id/'+petId,'_blank');
 }
 
 function setTab(tab,btn){
@@ -394,30 +519,16 @@ function setTab(tab,btn){
   document.getElementById('tab-'+tab).classList.add('active');
 }
 
-function verQR(petId){
-  window.open('https://n8n-n8n.q9hssd.easypanel.host/webhook/karine-qr-scan/id/'+petId,'_blank');
-}
-
-function editarPet(petId){alert('Em breve: edição de dados do pet '+petId);}
-
-function renovar(){
-  alert('Entre em contato via WhatsApp para renovar:\n(15) 99999-0001');
-}
-
-function pagarPix(){
-  alert('Chave Pix: karine@email.com\nValor: R$ 49,90\nApós o pagamento, envie o comprovante pelo WhatsApp.');
-}
-
+function renovar(){alert('Entre em contato via WhatsApp para renovar:\n(15) 99999-0001');}
+function pagarPix(){alert('Chave Pix: karineidpet@gmail.com\nValor: R$ 49,90\nEnvie o comprovante pelo WhatsApp após o pagamento.');}
 function alterarSenha(){
-  const email=userData?.email||document.getElementById('user-email-display').textContent;
-  if(email){
-    sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.href});
-    alert('E-mail de alteração de senha enviado para '+email);
-  }
+  const email=document.getElementById('user-email-display').textContent;
+  sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.href});
+  alert('E-mail de alteração de senha enviado para '+email);
 }
 
 sb.auth.onAuthStateChange((event,session)=>{
-  if(session?.user){carregarApp(session.user);}
+  if(session?.user)carregarApp(session.user);
 });
 </script>
 </body>
